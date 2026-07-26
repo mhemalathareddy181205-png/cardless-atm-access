@@ -1,35 +1,39 @@
 # Cardless ATM Access
 
-A simple **C-based project** that demonstrates how cardless ATM transactions can be simulated using secure authentication methods. This project is designed for educational purposes to showcase how ATM systems can allow users to withdraw money without a physical debit/credit card.
+A simple **C-based console application** that simulates an emergency, cardless ATM withdrawal flow. Instead of a physical debit/credit card, a user authenticates using their **registered mobile number**, a **4-digit PIN**, and an **Emergency Authority Code**, then withdraws cash from a locally stored account balance.
+
+Built for educational purposes to demonstrate multi-factor, cardless authentication concepts and basic file-based data persistence in C.
 
 ---
 
 ## 📌 Features
-- **Cardless Authentication**: Simulates login using credentials instead of a physical card.
-- **Basic ATM Operations**:
-  - Balance Inquiry
-  - Cash Withdrawal
-  - Deposit
-  - Exit
-- **Secure Access Flow**: Requires user authentication before performing transactions.
-- **Console-based Interface**: Lightweight and easy to run on any system with a C compiler.
+
+- **Three-factor authentication**: mobile number → PIN → emergency authority code, each checked in sequence before access is granted.
+- **Cash withdrawal**: validates the requested amount against the account balance before deducting it.
+- **Persistent storage**: account records are read from and written back to a plain-text data file (`accounts.txt`), so balance changes survive between runs.
+- **Emergency access logging**: every successful authentication is appended to `emergency_log.txt` with the mobile number and authority code used, for audit purposes.
+- **Lightweight console interface**: no external dependencies — runs anywhere a C compiler is available.
 
 ---
 
 ## 🛠️ Tech Stack
-- **Language**: C (100%)
-- **Platform**: Console application
-- **File(s)**: `atm.c`
+
+- **Language**: C
+- **Platform**: Console / terminal application
+- **Storage**: Plain-text files (`accounts.txt`, `emergency_log.txt`)
+- **Main file**: `atm.c`
 
 ---
 
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Install a C compiler (e.g., GCC).
-- Basic knowledge of compiling and running C programs.
+
+- A C compiler such as **GCC**.
+- Basic familiarity with compiling and running C programs from the command line.
 
 ### Installation & Run
+
 ```bash
 # Clone the repository
 git clone https://github.com/mhemalathareddy181205-png/cardless-atm-access.git
@@ -44,37 +48,67 @@ gcc atm.c -o atm
 ./atm
 ```
 
+### Setting up account data
+
+The program expects an `accounts.txt` file in the same directory, containing one account per line in the format:
+
+```
+<mobile_number> <pin> <authority_code> <balance>
+```
+
+For example:
+
+```
+9876543210 1234 AUTH001 5000.00
+```
+
+> The program will exit with an error if `accounts.txt` is missing, so make sure it exists before running `./atm`.
+
 ---
 
 ## 📖 Usage
-1. Run the program.
-2. Enter your **user credentials** (simulated in code).
-3. Choose from the available ATM operations:
-   - **1** → Balance Inquiry  
-   - **2** → Cash Withdrawal  
-   - **3** → Deposit  
-   - **4** → Exit  
-4. Follow on-screen instructions to complete transactions.
+
+1. Run the compiled program (`./atm`).
+2. Enter your **registered mobile number** when prompted.
+3. Enter your **4-digit PIN**.
+4. Enter the **Emergency Authority Code** associated with your account.
+5. If all three checks pass, you'll see a welcome message and be prompted to enter a withdrawal amount.
+6. The program validates the amount against your balance, updates it, and saves the new balance back to `accounts.txt`.
+
+If any step fails (unknown mobile number, wrong PIN, or wrong authority code), access is denied and the program exits immediately.
 
 ---
 
 ## 🔒 Security Notes
-- This project is a **simulation** and does not connect to real banking systems.
-- Authentication is handled via hardcoded credentials for demonstration.
-- Intended for **academic learning** and **conceptual demonstration** only.
+
+- This is a **simulation** intended for learning purposes only — it does **not** connect to any real banking system or network.
+- Credentials and balances are stored in **plain text**, which is not secure for production use.
+- The emergency authority code models a scenario where a third factor (beyond mobile + PIN) is required for cardless access, such as a bank-issued one-time emergency code.
+- Every access attempt that succeeds is logged to `emergency_log.txt` for traceability.
 
 ---
 
 ## 📂 Project Structure
+
 ```
 cardless-atm-access/
-│── atm.c        # Main source code
-│── README.md    # Documentation
+├── atm.c              # Main source code (authentication + withdrawal logic)
+├── accounts.txt       # Account data store (mobile, pin, authority code, balance) — created by the user
+├── emergency_log.txt  # Auto-generated log of successful access attempts
+└── README.md          # Documentation
 ```
 
 ---
 
+## 🧩 Possible Enhancements
+
+- Add balance inquiry and deposit options to round out the ATM menu.
+- Hash/encrypt PINs and authority codes instead of storing them in plain text.
+- Replace the flat-file store with a proper database.
+- Add input validation and retry limits for failed authentication attempts.
+
+---
+
 ## 👩‍💻 Author
-- **Mallareddygari Hemalatha**  
 
-
+- **Mallareddygari Hemalatha**
